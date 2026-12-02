@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Regex Find · 正则搜索",
+  "description": "像 Command + F 一样搜索网页，支持正则表达式、高亮和结果跳转。所有搜索均在本地完成。",
+  "version": "0.2.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": { "default_title": "打开 Regex Find" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+F", "mac": "Command+Shift+F" },
+      "description": "打开网页正则搜索"
+    }
+  },
+  "web_accessible_resources": [{
+    "resources": ["engine.html"], "matches": ["http://*/*", "https://*/*", "file:///*"]
+  }],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'"
+  }
+}

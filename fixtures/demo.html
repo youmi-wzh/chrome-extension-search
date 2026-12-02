@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regex Find · 测试页面</title>
+  <style>
+    * { box-sizing: border-box; } body { margin: 0; background: #f4f2eb; color: #253b30; font: 16px/1.8 Georgia, "Songti SC", serif; }
+    main { max-width: 880px; margin: 70px auto; padding: 0 30px; } .eyebrow { font: 12px monospace; color: #657b6b; letter-spacing: 3px; }
+    h1 { font-size: 58px; line-height: 1.15; font-weight: 400; letter-spacing: -2px; margin-bottom: 20px; } h2 { font-size: 24px; font-weight: 400; }
+    .intro { max-width: 590px; color: #607164; } article { border-top: 1px solid #c8d1c6; padding: 22px 0; } code { font: 14px monospace; background: #e4e9df; padding: 4px 7px; border-radius: 4px; }
+    button { background: #254a35; color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; } .space { height: 800px; }
+    .hidden { display: none; } .scroll-box { height: 130px; overflow: auto; border: 1px solid #b5c4b7; padding: 14px; }
+  </style>
+</head>
+<body><main>
+  <span class="eyebrow">REGEX FIND / FIELD NOTES 001</span>
+  <h1>找到文字，也找到规律。</h1>
+  <p class="intro">打开扩展，试试普通文本、正则表达式，以及跨标签的匹配。所有搜索均在当前浏览器内完成。</p>
+  <article><h2>01 / 普通文本与大小写</h2><p id="case-sample">Hello regex. hello REGEX. HELLO Regex.</p><p>搜索上方的英文问候语，再切换 <code>Aa</code> 比较结果。</p></article>
+  <article><h2>02 / 正则表达式</h2><p id="id-sample">订单编号：ORDER-1042、ORDER-2086、ORDER-3001。</p><p>打开 <code>.*</code>，输入 <code>ORDER-\d{4}</code>。</p><p>联系方式：alice@example.com、bob@example.org</p><p>版本记录：v1.2.0 / v2.0.3 / v3.14.15</p></article>
+  <article><h2>03 / 跨标签与 Unicode</h2><p id="inline-sample">cross<strong>node</strong>match · 中文搜索 · 猫😀猫😀</p><p>搜索 <code>crossnodematch</code> 应得到一个完整高亮。</p><p id="line-sample">first line<br>second line</p></article>
+  <article><h2>04 / 动态页面</h2><button id="add" type="button">添加动态内容</button><div id="dynamic"></div></article>
+  <article><h2>05 / 跳过隐藏与编辑内容</h2><p class="hidden">hidden-sentinel</p><textarea aria-label="不会被搜索的编辑内容">textarea-sentinel</textarea><p contenteditable="true">editable-sentinel</p><details><summary>折叠内容</summary><p>collapsed-sentinel</p></details></article>
+  <article><h2>06 / 内部滚动容器</h2><div class="scroll-box"><p>容器顶部</p><div style="height:500px"></div><p>nested-scroll-target</p></div></article>
+  <div class="space"></div><article><h2>07 / 远处的匹配</h2><p id="bottom-sample">ORDER-9999 · bottom-scroll-target</p></article>
+</main><script>
+document.getElementById('add').addEventListener('click', () => {
+  const p = document.createElement('p'); p.textContent = '动态内容 DYNAMIC-2026'; document.getElementById('dynamic').append(p);
+});
+</script></body></html>
