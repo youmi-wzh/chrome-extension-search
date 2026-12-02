@@ -1,6 +1,6 @@
 (function() {
 	// src/toolbar.css?raw
-	var toolbar_default = ":host { all: initial; }\n* { box-sizing: border-box; }\n.panel { width: min(580px, calc(100vw - 24px)); color: var(--rf-text); background: var(--rf-panel); border: 1px solid var(--rf-border); border-radius: 14px; box-shadow: 0 18px 65px var(--rf-shadow), 0 2px 8px #00000014; font: 12px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; padding: 12px; animation: arrive 140ms ease-out; }\n.header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }\n.brand { font: 700 12px/1.4 ui-monospace, \"SFMono-Regular\", Consolas, monospace; color: var(--rf-accent); letter-spacing: .7px; white-space: nowrap; }\n.label { color: var(--rf-muted); font-size: 11px; white-space: nowrap; }\n.shortcut { margin-left: auto; color: var(--rf-subtle); font-size: 10px; white-space: nowrap; }\n.theme-picker { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 1px 3px 1px 7px; border: 1px solid var(--rf-border); border-radius: 6px; cursor: pointer; }\n.theme-picker:hover { background: var(--rf-hover); }\n.theme-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rf-accent); }\nselect { color: var(--rf-text); background: var(--rf-panel); border: 0; border-radius: 3px; font: inherit; font-size: 11px; padding: 2px 0; cursor: pointer; max-width: 76px; }\nselect:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 2px; }\n.row { display: flex; align-items: center; gap: 5px; }\n.field { display: flex; align-items: center; flex: 1; min-width: 0; gap: 4px; background: var(--rf-field); border: 1px solid var(--rf-fieldBorder); border-radius: 8px; padding: 4px 5px 4px 11px; }\n.field:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-ring); }\n.field.invalid { border-color: var(--rf-error); }\ninput { all: unset; box-sizing: border-box; width: 100%; min-width: 0; color: var(--rf-text); font: 13px/26px ui-monospace, \"SFMono-Regular\", Consolas, monospace; }\ninput::placeholder { color: var(--rf-subtle); font-size: 12px; }\nbutton { all: unset; box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; color: var(--rf-muted); font: 14px/1 ui-monospace, \"SFMono-Regular\", Consolas, monospace; }\nbutton:hover { color: var(--rf-text); background: var(--rf-hover); }\nbutton:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 2px; }\nbutton[aria-pressed=\"true\"] { color: var(--rf-activeText); background: var(--rf-active); border-color: var(--rf-activeBorder); }\nbutton:disabled { opacity: .35; cursor: default; background: transparent; }\n.count { font: 11px/1 ui-monospace, \"SFMono-Regular\", Consolas, monospace; white-space: nowrap; color: var(--rf-text); padding: 0 5px; min-width: 51px; text-align: center; }\n.close { margin-left: 2px; font-size: 19px; }\n.footer { display: flex; align-items: baseline; gap: 8px; min-height: 19px; margin: 8px 2px 0; }\n.status { color: var(--rf-muted); font-size: 11px; flex: 1; overflow-wrap: anywhere; }\n.status.error { color: var(--rf-error); }\n.local { white-space: nowrap; color: var(--rf-subtle); font-size: 10px; }\n.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n@keyframes arrive { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }\n@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }\n@media (max-width: 600px) { .shortcut { display: none; } .theme-picker { margin-left: auto; } }\n@media (max-width: 460px) { .label, .local { display: none; } .panel { padding: 9px; } button { width: 25px; } .count { min-width: 39px; padding: 0 2px; } }\n";
+	var toolbar_default = ":host { all: initial; }\n* { box-sizing: border-box; }\n.panel { width: min(580px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); overflow: auto; color: var(--rf-text); background: var(--rf-panel); border: 1px solid var(--rf-border); border-radius: 14px; box-shadow: 0 18px 65px var(--rf-shadow), 0 2px 8px #00000014; font: 12px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; padding: 12px; animation: arrive 140ms ease-out; }\n.header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: grab; touch-action: none; user-select: none; }\n.header::before { content: '⠿'; color: var(--rf-subtle); font-size: 16px; line-height: 1; }\n.header.dragging { cursor: grabbing; }\n.header:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 4px; border-radius: 3px; }\n.brand { font: 700 12px/1.4 ui-monospace, \"SFMono-Regular\", Consolas, monospace; color: var(--rf-accent); letter-spacing: .7px; white-space: nowrap; }\n.label { color: var(--rf-muted); font-size: 11px; white-space: nowrap; }\n.shortcut { margin-left: auto; color: var(--rf-subtle); font-size: 10px; white-space: nowrap; }\n.theme-picker { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 1px 3px 1px 7px; border: 1px solid var(--rf-border); border-radius: 6px; cursor: pointer; touch-action: auto; }\n.theme-picker:hover { background: var(--rf-hover); }\n.theme-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rf-accent); }\nselect { color: var(--rf-text); background: var(--rf-panel); border: 0; border-radius: 3px; font: inherit; font-size: 11px; padding: 2px 0; cursor: pointer; max-width: 76px; }\nselect:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 2px; }\n.row { display: flex; align-items: center; gap: 5px; }\n.field { display: flex; align-items: center; flex: 1; min-width: 0; gap: 4px; background: var(--rf-field); border: 1px solid var(--rf-fieldBorder); border-radius: 8px; padding: 4px 5px 4px 11px; }\n.field:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-ring); }\n.field.invalid { border-color: var(--rf-error); }\ninput { all: unset; box-sizing: border-box; width: 100%; min-width: 0; color: var(--rf-text); font: 13px/26px ui-monospace, \"SFMono-Regular\", Consolas, monospace; }\ninput::placeholder { color: var(--rf-subtle); font-size: 12px; }\nbutton { all: unset; box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; color: var(--rf-muted); font: 14px/1 ui-monospace, \"SFMono-Regular\", Consolas, monospace; }\nbutton:hover { color: var(--rf-text); background: var(--rf-hover); }\nbutton:focus-visible { outline: 2px solid var(--rf-accent); outline-offset: 2px; }\nbutton[aria-pressed=\"true\"] { color: var(--rf-activeText); background: var(--rf-active); border-color: var(--rf-activeBorder); }\nbutton:disabled { opacity: .35; cursor: default; background: transparent; }\n.count { font: 11px/1 ui-monospace, \"SFMono-Regular\", Consolas, monospace; white-space: nowrap; color: var(--rf-text); padding: 0 5px; min-width: 51px; text-align: center; }\n.close { margin-left: 2px; font-size: 19px; }\n.footer { display: flex; align-items: baseline; gap: 8px; min-height: 19px; margin: 8px 2px 0; }\n.status { color: var(--rf-muted); font-size: 11px; flex: 1; overflow-wrap: anywhere; }\n.status.error { color: var(--rf-error); }\n.local { white-space: nowrap; color: var(--rf-subtle); font-size: 10px; }\n.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n@keyframes arrive { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }\n@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }\n@media (max-width: 600px) { .shortcut { display: none; } .theme-picker { margin-left: auto; } }\n@media (max-width: 460px) { .label, .local { display: none; } .panel { padding: 9px; } button { width: 25px; } .count { min-width: 39px; padding: 0 2px; } }\n";
 	// node_modules/zod/v4/core/util.js
 	function getEnumValues(entries) {
 		const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -5720,6 +5720,110 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const parsed = themeIdSchema.safeParse(value);
 		return parsed.success ? parsed.data : "default";
 	}
+	// src/drag.ts
+	/** Move only the extension host; never modify the underlying page or its scroll. */
+	function makeDraggable(host, header) {
+		const listeners = new AbortController();
+		const eventOptions = { signal: listeners.signal };
+		let drag;
+		let positioned = false;
+		const isControl = (target) => target instanceof Element && !!target.closest("button, input, select, textarea, a, label, [contenteditable]");
+		function bounds() {
+			const viewport = window.visualViewport;
+			return {
+				left: viewport?.offsetLeft ?? 0,
+				top: viewport?.offsetTop ?? 0,
+				width: viewport?.width ?? document.documentElement.clientWidth,
+				height: viewport?.height ?? document.documentElement.clientHeight
+			};
+		}
+		function moveTo(x, y) {
+			if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+			const box = host.getBoundingClientRect(), view = bounds();
+			const left = view.left + 8, top = view.top + 8;
+			const maxLeft = Math.max(left, view.left + view.width - box.width - 8);
+			const maxTop = Math.max(top, view.top + view.height - box.height - 8);
+			host.style.setProperty("left", `${Math.min(maxLeft, Math.max(left, x))}px`, "important");
+			host.style.setProperty("top", `${Math.min(maxTop, Math.max(top, y))}px`, "important");
+			host.style.setProperty("right", "auto", "important");
+			positioned = true;
+		}
+		function keepInView() {
+			const box = host.getBoundingClientRect(), view = bounds();
+			if (positioned || box.left < view.left || box.top < view.top || box.right > view.left + view.width || box.bottom > view.top + view.height) moveTo(box.left, box.top);
+		}
+		function reset() {
+			stopDrag();
+			positioned = false;
+			host.style.removeProperty("left");
+			host.style.setProperty("right", "16px", "important");
+			host.style.setProperty("top", "16px", "important");
+			keepInView();
+		}
+		function stopDrag() {
+			const previous = drag;
+			drag = void 0;
+			header.classList.remove("dragging");
+			if (previous && header.hasPointerCapture(previous.id)) try {
+				header.releasePointerCapture(previous.id);
+			} catch {}
+		}
+		header.addEventListener("pointerdown", (event) => {
+			if (drag || !event.isPrimary || event.button !== 0 || isControl(event.target) || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+			const box = host.getBoundingClientRect();
+			try {
+				header.setPointerCapture(event.pointerId);
+			} catch {
+				return;
+			}
+			drag = {
+				id: event.pointerId,
+				offsetX: event.clientX - box.left,
+				offsetY: event.clientY - box.top
+			};
+			header.classList.add("dragging");
+			event.preventDefault();
+		}, eventOptions);
+		header.addEventListener("pointermove", (event) => {
+			if (drag?.id !== event.pointerId) return;
+			moveTo(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+		}, eventOptions);
+		for (const type of [
+			"pointerup",
+			"pointercancel",
+			"lostpointercapture"
+		]) header.addEventListener(type, (event) => {
+			if (drag?.id === event.pointerId) stopDrag();
+		}, eventOptions);
+		header.addEventListener("dblclick", (event) => {
+			if (!isControl(event.target)) {
+				event.preventDefault();
+				reset();
+			}
+		}, eventOptions);
+		header.addEventListener("keydown", (event) => {
+			if (event.target !== header || event.altKey || event.ctrlKey || event.metaKey) return;
+			const step = event.shiftKey ? 40 : 10, box = host.getBoundingClientRect();
+			if (event.key === "Home") reset();
+			else if (event.key === "ArrowLeft") moveTo(box.left - step, box.top);
+			else if (event.key === "ArrowRight") moveTo(box.left + step, box.top);
+			else if (event.key === "ArrowUp") moveTo(box.left, box.top - step);
+			else if (event.key === "ArrowDown") moveTo(box.left, box.top + step);
+			else return;
+			event.preventDefault();
+			event.stopPropagation();
+		}, eventOptions);
+		window.addEventListener("resize", keepInView, eventOptions);
+		window.visualViewport?.addEventListener("resize", keepInView, eventOptions);
+		window.visualViewport?.addEventListener("scroll", keepInView, eventOptions);
+		const observer = new ResizeObserver(keepInView);
+		observer.observe(host);
+		return () => {
+			listeners.abort();
+			observer.disconnect();
+			stopDrag();
+		};
+	}
 	// src/content.ts
 	var activeWindow = window;
 	if (activeWindow.__regexFindOpen) activeWindow.__regexFindOpen();
@@ -5748,6 +5852,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		panel.setAttribute("role", "search");
 		panel.setAttribute("aria-label", "Regex Find 网页搜索");
 		const header = element("div", "header");
+		header.tabIndex = 0;
+		header.setAttribute("role", "group");
+		header.setAttribute("aria-label", "移动搜索面板：拖动标题栏或使用方向键，Home 复位");
+		header.title = "按住标题栏拖动 · 双击复位 · 聚焦后可用方向键移动";
 		const themeLabel = element("label", "theme-picker");
 		const themeSelect = element("select");
 		themeSelect.setAttribute("aria-label", "主题配色");
@@ -5818,6 +5926,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		engine.tabIndex = -1;
 		shadow.append(engine);
 		document.documentElement.append(host);
+		const stopDragging = makeDraggable(host, header);
 		let closed = false, ready = false, revision = 0, composing = false;
 		let themeRevision = 0;
 		let pendingSaves = 0;
@@ -5870,10 +5979,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		let ranges = [];
 		let current = -1;
 		let lastResult;
+		let locateOnResult = false;
 		const observer = new MutationObserver((mutations) => {
 			if (!mutations.some((mutation) => mutation.target !== host && !host.contains(mutation.target))) return;
 			dirty = true;
-			schedule(250);
+			schedule(250, "refresh");
 		});
 		observer.observe(document.body, {
 			subtree: true,
@@ -5912,21 +6022,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		const heartbeat = setInterval(() => post({ type: "ping" }), 2e4);
-		function schedule(delay = 130) {
+		function schedule(delay = 130, reason = "query") {
 			if (closed || composing) return;
 			revision++;
 			clearTimeout(timer);
-			clearHighlights();
 			post({ type: "cancel" });
 			options = {
 				...options,
 				query: input.value
 			};
+			if (reason === "query") {
+				locateOnResult = !!options.query;
+				clearHighlights();
+			}
 			if (!options.query) {
 				message("支持普通文本与 JavaScript 正则表达式");
 				return;
 			}
-			message("正在搜索…");
+			if (reason === "query") message("正在搜索…");
 			const id = revision;
 			timer = setTimeout(() => {
 				search(id).catch(() => {
@@ -5955,7 +6068,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		function navigate(direction, scroll = true) {
 			if (!ranges.length) return;
 			current = (current + direction + ranges.length) % ranges.length;
+			paintCurrent(scroll);
+		}
+		function paintCurrent(scroll) {
 			const range = ranges[current];
+			if (!range) return;
 			const highlight = new Highlight(range);
 			highlight.priority = 1;
 			CSS.highlights.set(currentName, highlight);
@@ -5990,6 +6107,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				return;
 			}
 			if (result.id !== revision || !index) return;
+			const previousRange = ranges[current], previousIndex = current;
+			const shouldLocate = locateOnResult;
+			locateOnResult = false;
 			clearHighlights();
 			if (result.error) {
 				message({
@@ -6008,7 +6128,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			for (const range of ranges) allHighlight.add(range);
 			CSS.highlights.set(allName, allHighlight);
 			prev.disabled = next.disabled = ranges.length === 0;
-			if (ranges.length) navigate(1);
+			if (ranges.length) {
+				const preserved = previousRange && !previousRange.collapsed ? ranges.findIndex((range) => range.compareBoundaryPoints(Range.START_TO_START, previousRange) === 0 && range.compareBoundaryPoints(Range.END_TO_END, previousRange) === 0) : -1;
+				current = shouldLocate ? 0 : preserved >= 0 ? preserved : Math.min(Math.max(previousIndex, 0), ranges.length - 1);
+				paintCurrent(shouldLocate);
+			}
 			const notes = [];
 			if (index.limited) notes.push("页面较大，仅搜索前 200 万字符 / 4 万节点");
 			if (result.limited) notes.push("仅显示前 5,000 个匹配");
@@ -6057,6 +6181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			clearTimeout(startupTimer);
 			clearInterval(heartbeat);
 			observer.disconnect();
+			stopDragging();
 			post({ type: "cancel" });
 			port.disconnect();
 			clearHighlights();

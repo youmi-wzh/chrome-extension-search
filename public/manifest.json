@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Regex Find · 正则搜索",
   "description": "像 Command + F 一样搜索网页，支持正则表达式、高亮和结果跳转。所有搜索均在本地完成。",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minimum_chrome_version": "120",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": { "default_title": "打开 Regex Find" },

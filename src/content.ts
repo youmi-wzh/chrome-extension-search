@@ -2,6 +2,7 @@ import css from './toolbar.css?raw';
 import { engineMessageSchema, MAX_QUERY, type Options, type SearchResult } from './protocol';
 import { indexText, rangeForMatch, type TextIndex } from './text-index';
 import { resolveTheme, themeIdSchema, themes, THEME_STORAGE_KEY, type ThemeId } from './themes';
+import { makeDraggable } from './drag';
 
 type ActiveWindow = Window & { __regexFindOpen?: () => void };
 const activeWindow = window as ActiveWindow;
@@ -29,6 +30,9 @@ function openToolbar() {
   const panel = element('section', 'panel');
   panel.setAttribute('role', 'search'); panel.setAttribute('aria-label', 'Regex Find 网页搜索');
   const header = element('div', 'header');
+  header.tabIndex = 0; header.setAttribute('role', 'group');
+  header.setAttribute('aria-label', '移动搜索面板：拖动标题栏或使用方向键，Home 复位');
+  header.title = '按住标题栏拖动 · 双击复位 · 聚焦后可用方向键移动';
   const themeLabel = element('label', 'theme-picker');
   const themeSelect = element('select'); themeSelect.setAttribute('aria-label', '主题配色');
   for (const [id, theme] of Object.entries(themes)) {
@@ -63,6 +67,7 @@ function openToolbar() {
   const engine = element('iframe'); engine.src = chrome.runtime.getURL('engine.html');
   engine.hidden = true; engine.setAttribute('aria-hidden', 'true'); engine.tabIndex = -1;
   shadow.append(engine); document.documentElement.append(host);
+  const stopDragging = makeDraggable(host, header);
 
   let closed = false, ready = false, revision = 0, composing = false;
   let themeRevision = 0;
@@ -106,9 +111,10 @@ function openToolbar() {
   let ranges: Range[] = [];
   let current = -1;
   let lastResult: SearchResult | undefined;
+  let locateOnResult = false;
   const observer = new MutationObserver((mutations) => {
     if (!mutations.some((mutation) => mutation.target !== host && !host.contains(mutation.target))) return;
-    dirty = true; schedule(250);
+    dirty = true; schedule(250, 'refresh');
   });
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'inert', 'contenteditable'] });
   function message(text: string, error = false) { status.textContent = text; status.classList.toggle('error', error); field.classList.toggle('invalid', error); input.setAttribute('aria-invalid', String(error)); }
@@ -122,12 +128,15 @@ function openToolbar() {
   // Runtime traffic keeps the MV3 relay available while this toolbar is open.
   // Opening a port alone does not extend a service worker's idle lifetime.
   const heartbeat = setInterval(() => post({ type: 'ping' }), 20_000);
-  function schedule(delay = 130) {
+  function schedule(delay = 130, reason: 'query' | 'refresh' = 'query') {
     if (closed || composing) return;
-    revision++; clearTimeout(timer); clearHighlights(); post({ type: 'cancel' });
+    revision++; clearTimeout(timer); post({ type: 'cancel' });
     options = { ...options, query: input.value };
+    // Scroll-spy classes, sticky headers and live counters may change on every
+    // scroll. Refresh them silently; only explicit queries request navigation.
+    if (reason === 'query') { locateOnResult = !!options.query; clearHighlights(); }
     if (!options.query) { message('支持普通文本与 JavaScript 正则表达式'); return; }
-    message('正在搜索…');
+    if (reason === 'query') message('正在搜索…');
     const id = revision;
     timer = setTimeout(() => { void search(id).catch(() => { if (!closed && revision === id) message('无法读取页面，请重新打开搜索。', true); }); }, delay);
   }
@@ -144,7 +153,11 @@ function openToolbar() {
   function navigate(direction: number, scroll = true) {
     if (!ranges.length) return;
     current = (current + direction + ranges.length) % ranges.length;
+    paintCurrent(scroll);
+  }
+  function paintCurrent(scroll: boolean) {
     const range = ranges[current];
+    if (!range) return;
     const highlight = new Highlight(range); highlight.priority = 1; CSS.highlights.set(currentName, highlight);
     count.textContent = `${current + 1} / ${ranges.length}${lastResult?.limited ? '+' : ''}`;
     if (scroll) {
@@ -166,6 +179,9 @@ function openToolbar() {
     const result = parsed.data;
     if (result.type === 'ready') { ready = true; clearTimeout(startupTimer); schedule(0); return; }
     if (result.id !== revision || !index) return;
+    const previousRange = ranges[current], previousIndex = current;
+    const shouldLocate = locateOnResult;
+    locateOnResult = false;
     clearHighlights();
     if (result.error) {
       message({ syntax: '正则表达式语法有误，请检查括号、转义和字符组。', timeout: '正则执行超时（1.2 秒），请简化表达式后重试。', engine: '搜索引擎无法启动，请重新打开搜索。' }[result.error], true); return;
@@ -174,7 +190,15 @@ function openToolbar() {
     ranges = result.matches.flatMap(([start, end]) => { const range = rangeForMatch(index!.segments, start, end); return range ? [range] : []; });
     const allHighlight = new Highlight(); for (const range of ranges) allHighlight.add(range); CSS.highlights.set(allName, allHighlight);
     prev.disabled = next.disabled = ranges.length === 0;
-    if (ranges.length) navigate(1);
+    if (ranges.length) {
+      // Ranges track their DOM positions as nodes are inserted or removed. Keep
+      // the same match even if new matches were inserted earlier in the page.
+      const preserved = previousRange && !previousRange.collapsed ? ranges.findIndex((range) =>
+        range.compareBoundaryPoints(Range.START_TO_START, previousRange) === 0 &&
+        range.compareBoundaryPoints(Range.END_TO_END, previousRange) === 0) : -1;
+      current = shouldLocate ? 0 : preserved >= 0 ? preserved : Math.min(Math.max(previousIndex, 0), ranges.length - 1);
+      paintCurrent(shouldLocate);
+    }
     const notes = [];
     if (index.limited) notes.push('页面较大，仅搜索前 200 万字符 / 4 万节点');
     if (result.limited) notes.push('仅显示前 5,000 个匹配');
@@ -199,6 +223,7 @@ function openToolbar() {
   function close() {
     if (closed) return;
     closed = true; revision++; clearTimeout(timer); clearTimeout(startupTimer); clearInterval(heartbeat); observer.disconnect();
+    stopDragging();
     post({ type: 'cancel' }); port.disconnect(); clearHighlights(); index = undefined;
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== highlightSheet);
     host.remove(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('pagehide', close);
